@@ -31,6 +31,7 @@ import { language as uiLanguage, onLanguage, setLanguage, t } from '../shared/i1
 import bundledCatalog from '../../../catalog/catalog.json'
 import licenses from '../../../catalog/licenses.json'
 import { loadCatalog } from './catalog'
+import { sharedLlmRoot } from './modelFolders'
 import { readSysInfo, toHardware, type GpuProbe } from './hardware'
 import { realDeps } from './downloader'
 import { wavOf } from './fakeCapture'
@@ -173,6 +174,8 @@ function createSetup(): SetupController {
   const modelsDir = join(userDataDir(), 'models')
   return new SetupController({
     modelsDir,
+    // notes models are shared with the other apps on this computer; fake mode keeps them in its own folder
+    ...(isFake() ? {} : { llmRoot: sharedLlmRoot() }),
     upgradePreference: {
       load: () => loadSettings(join(userDataDir(), 'settings.json')).notesUpgradeSkipped === true,
       save: (skipped) => { updateSettings(join(userDataDir(), 'settings.json'), { notesUpgradeSkipped: skipped }) },
