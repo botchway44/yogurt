@@ -734,5 +734,19 @@
   "Stop transcription": "Stop transskription",
   "Audio is unavailable.": "Lyden er ikke tilgængelig.",
   "Add a calendar by link": "Tilføj en kalender via et link",
-  "Calendars from the Mac's Calendar app appear above automatically.": "Kalendere fra appen Kalender på din Mac vises automatisk ovenfor."
+  "Calendars from the Mac's Calendar app appear above automatically.": "Kalendere fra appen Kalender på din Mac vises automatisk ovenfor.",
+  "Notes model": "Notemodel",
+  "Automatic, the best for this computer": "Automatisk, den bedste til denne computer",
+  "needs more memory": "kræver mere hukommelse",
+  "Compare summaries": "Sammenlign resuméer",
+  "Current": "Nuværende",
+  "Earlier version": "Tidligere version",
+  "Unknown model": "Ukendt model",
+  "Downloads when you pick it, then switches by itself. Notes keep using the current model until it is ready.": "Downloades, når du vælger den, og skifter så af sig selv. Noter bruger den nuværende model, indtil den er klar.",
+  "Downloading {name}": "Downloader {name}",
+  "{size} GB used by models you are not using": "{size} GB bruges af modeller, du ikke bruger",
+  "Delete unused models": "Slet ubrugte modeller",
+  "Delete {size} GB": "Slet {size} GB",
+  "Freed {size} GB": "{size} GB frigjort",
+  "{icon} Already downloaded": "{icon} Allerede downloadet"
 }

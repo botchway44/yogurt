@@ -692,5 +692,19 @@
   "Stop transcription": "Hentikan transkripsi",
   "Audio is unavailable.": "Audio tidak tersedia.",
   "Add a calendar by link": "Tambah kalendar melalui pautan",
-  "Calendars from the Mac's Calendar app appear above automatically.": "Kalendar daripada app Kalendar pada Mac muncul di atas secara automatik."
+  "Calendars from the Mac's Calendar app appear above automatically.": "Kalendar daripada app Kalendar pada Mac muncul di atas secara automatik.",
+  "Notes model": "Model nota",
+  "Automatic, the best for this computer": "Automatik, yang terbaik untuk komputer ini",
+  "needs more memory": "memerlukan lebih banyak memori",
+  "Compare summaries": "Bandingkan ringkasan",
+  "Current": "Semasa",
+  "Earlier version": "Versi terdahulu",
+  "Unknown model": "Model tidak diketahui",
+  "Downloads when you pick it, then switches by itself. Notes keep using the current model until it is ready.": "Dimuat turun sebaik sahaja anda memilihnya, kemudian bertukar sendiri. Nota terus menggunakan model semasa sehingga ia siap.",
+  "Downloading {name}": "Memuat turun {name}",
+  "{size} GB used by models you are not using": "{size} GB digunakan oleh model yang anda tidak gunakan",
+  "Delete unused models": "Padam model yang tidak digunakan",
+  "Delete {size} GB": "Padam {size} GB",
+  "Freed {size} GB": "{size} GB dibebaskan",
+  "{icon} Already downloaded": "{icon} Sudah dimuat turun"
 }

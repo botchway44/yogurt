@@ -737,5 +737,19 @@
   "Stop transcription": "Διακοπή απομαγνητοφώνησης",
   "Audio is unavailable.": "Ο ήχος δεν είναι διαθέσιμος.",
   "Add a calendar by link": "Προσθήκη ημερολογίου μέσω συνδέσμου",
-  "Calendars from the Mac's Calendar app appear above automatically.": "Τα ημερολόγια από την εφαρμογή Ημερολόγιο του Mac εμφανίζονται αυτόματα παραπάνω."
+  "Calendars from the Mac's Calendar app appear above automatically.": "Τα ημερολόγια από την εφαρμογή Ημερολόγιο του Mac εμφανίζονται αυτόματα παραπάνω.",
+  "Notes model": "Μοντέλο σημειώσεων",
+  "Automatic, the best for this computer": "Αυτόματα, το καλύτερο για αυτόν τον υπολογιστή",
+  "needs more memory": "χρειάζεται περισσότερη μνήμη",
+  "Compare summaries": "Σύγκριση περιλήψεων",
+  "Current": "Τρέχουσα",
+  "Earlier version": "Προηγούμενη έκδοση",
+  "Unknown model": "Άγνωστο μοντέλο",
+  "Downloads when you pick it, then switches by itself. Notes keep using the current model until it is ready.": "Κατεβαίνει μόλις το επιλέξετε και μετά γίνεται αυτόματα η αλλαγή. Οι σημειώσεις χρησιμοποιούν το τρέχον μοντέλο μέχρι να είναι έτοιμο.",
+  "Downloading {name}": "Λήψη του {name}",
+  "{size} GB used by models you are not using": "{size} GB καταλαμβάνουν μοντέλα που δεν χρησιμοποιείτε",
+  "Delete unused models": "Διαγραφή αχρησιμοποίητων μοντέλων",
+  "Delete {size} GB": "Διαγραφή {size} GB",
+  "Freed {size} GB": "Ελευθερώθηκαν {size} GB",
+  "{icon} Already downloaded": "{icon} Έχει ήδη ληφθεί"
 }

@@ -750,5 +750,19 @@
   "Stop transcription": "Parar transcrição",
   "Audio is unavailable.": "O áudio não está disponível.",
   "Add a calendar by link": "Adicionar calendário por link",
-  "Calendars from the Mac's Calendar app appear above automatically.": "Os calendários do app Calendário do Mac aparecem acima automaticamente."
+  "Calendars from the Mac's Calendar app appear above automatically.": "Os calendários do app Calendário do Mac aparecem acima automaticamente.",
+  "Notes model": "Modelo de notas",
+  "Automatic, the best for this computer": "Automático, o melhor para este computador",
+  "needs more memory": "precisa de mais memória",
+  "Compare summaries": "Comparar resumos",
+  "Current": "Atual",
+  "Earlier version": "Versão anterior",
+  "Unknown model": "Modelo desconhecido",
+  "Downloads when you pick it, then switches by itself. Notes keep using the current model until it is ready.": "Baixa assim que você escolhe e depois troca sozinho. As notas continuam usando o modelo atual até ele ficar pronto.",
+  "Downloading {name}": "Baixando {name}",
+  "{size} GB used by models you are not using": "{size} GB ocupados por modelos que você não usa",
+  "Delete unused models": "Excluir modelos não usados",
+  "Delete {size} GB": "Excluir {size} GB",
+  "Freed {size} GB": "{size} GB liberados",
+  "{icon} Already downloaded": "{icon} Já baixado"
 }

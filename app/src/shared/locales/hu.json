@@ -722,5 +722,19 @@
   "Stop transcription": "Átírás leállítása",
   "Audio is unavailable.": "A hang nem érhető el.",
   "Add a calendar by link": "Naptár hozzáadása hivatkozással",
-  "Calendars from the Mac's Calendar app appear above automatically.": "A Mac Naptár appjában lévő naptárak automatikusan megjelennek fent."
+  "Calendars from the Mac's Calendar app appear above automatically.": "A Mac Naptár appjában lévő naptárak automatikusan megjelennek fent.",
+  "Notes model": "Jegyzetmodell",
+  "Automatic, the best for this computer": "Automatikus, a legjobb ehhez a számítógéphez",
+  "needs more memory": "több memóriát igényel",
+  "Compare summaries": "Összefoglalók összehasonlítása",
+  "Current": "Jelenlegi",
+  "Earlier version": "Korábbi verzió",
+  "Unknown model": "Ismeretlen modell",
+  "Downloads when you pick it, then switches by itself. Notes keep using the current model until it is ready.": "Kiválasztáskor letöltődik, majd magától átvált. Amíg el nem készül, a jegyzetek a jelenlegi modellt használják.",
+  "Downloading {name}": "{name} letöltése",
+  "{size} GB used by models you are not using": "{size} GB-ot foglalnak a nem használt modellek",
+  "Delete unused models": "Nem használt modellek törlése",
+  "Delete {size} GB": "{size} GB törlése",
+  "Freed {size} GB": "{size} GB felszabadítva",
+  "{icon} Already downloaded": "{icon} Már letöltve"
 }

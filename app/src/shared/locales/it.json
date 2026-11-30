@@ -753,5 +753,19 @@
   "Stop transcription": "Interrompi la trascrizione",
   "Audio is unavailable.": "L’audio non è disponibile.",
   "Add a calendar by link": "Aggiungi un calendario tramite link",
-  "Calendars from the Mac's Calendar app appear above automatically.": "I calendari dell’app Calendario del Mac compaiono automaticamente qui sopra."
+  "Calendars from the Mac's Calendar app appear above automatically.": "I calendari dell’app Calendario del Mac compaiono automaticamente qui sopra.",
+  "Notes model": "Modello per gli appunti",
+  "Automatic, the best for this computer": "Automatico, il migliore per questo computer",
+  "needs more memory": "richiede più memoria",
+  "Compare summaries": "Confronta i riassunti",
+  "Current": "Attuale",
+  "Earlier version": "Versione precedente",
+  "Unknown model": "Modello sconosciuto",
+  "Downloads when you pick it, then switches by itself. Notes keep using the current model until it is ready.": "Si scarica appena lo scegli, poi passa da solo. Fino ad allora gli appunti usano il modello attuale.",
+  "Downloading {name}": "Download di {name}",
+  "{size} GB used by models you are not using": "{size} GB occupati da modelli che non usi",
+  "Delete unused models": "Elimina i modelli inutilizzati",
+  "Delete {size} GB": "Elimina {size} GB",
+  "Freed {size} GB": "Liberati {size} GB",
+  "{icon} Already downloaded": "{icon} Già scaricato"
 }

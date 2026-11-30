@@ -762,5 +762,19 @@
   "Stop transcription": "Остановить расшифровку",
   "Audio is unavailable.": "Аудио недоступно.",
   "Add a calendar by link": "Добавить календарь по ссылке",
-  "Calendars from the Mac's Calendar app appear above automatically.": "Календари из приложения «Календарь» на Mac автоматически отображаются выше."
+  "Calendars from the Mac's Calendar app appear above automatically.": "Календари из приложения «Календарь» на Mac автоматически отображаются выше.",
+  "Notes model": "Модель заметок",
+  "Automatic, the best for this computer": "Автоматически, лучшая для этого компьютера",
+  "needs more memory": "нужно больше памяти",
+  "Compare summaries": "Сравнить сводки",
+  "Current": "Текущая",
+  "Earlier version": "Предыдущая версия",
+  "Unknown model": "Неизвестная модель",
+  "Downloads when you pick it, then switches by itself. Notes keep using the current model until it is ready.": "Загружается сразу после выбора, затем переключается сам. Пока он не готов, заметки используют текущую модель.",
+  "Downloading {name}": "Загрузка {name}",
+  "{size} GB used by models you are not using": "{size} ГБ занимают модели, которыми вы не пользуетесь",
+  "Delete unused models": "Удалить неиспользуемые модели",
+  "Delete {size} GB": "Удалить {size} ГБ",
+  "Freed {size} GB": "Освобождено {size} ГБ",
+  "{icon} Already downloaded": "{icon} Уже загружено"
 }

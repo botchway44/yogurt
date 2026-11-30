@@ -126,6 +126,7 @@ const api: YogurtApi = {
     },
     keptEdits: (id) => { ipcRenderer.send('notes:kept-edits', id) },
     writeAgain: (id, note) => ipcRenderer.invoke('notes:write-again', id, note),
+    compare: (id) => ipcRenderer.invoke('notes:compare', id),
     stop: (id) => ipcRenderer.invoke('notes:stop', id),
     onChange: (cb) => {
       const on = (_e: unknown, v: NoteView) => cb(v)
@@ -247,6 +248,10 @@ const api: YogurtApi = {
     setJargon: (terms) => ipcRenderer.invoke('settings:jargon', terms),
     setLanguage: (id) => ipcRenderer.invoke('settings:language', id),
     setSummaryLanguage: (id) => ipcRenderer.invoke('settings:summary-language', id),
+    notesModels: () => ipcRenderer.invoke('settings:notes-models'),
+    setNotesModel: (id) => ipcRenderer.invoke('settings:notes-model', id),
+    unusedNotesModels: () => ipcRenderer.invoke('settings:unused-models'),
+    deleteUnusedNotesModels: () => ipcRenderer.invoke('settings:delete-unused-models'),
     onLanguage: (cb) => { const f = (_e: unknown, locale: string) => cb(locale); ipcRenderer.on('settings:language', f); return () => { ipcRenderer.off('settings:language', f) } },
     setSpoken: (v) => ipcRenderer.invoke('settings:spoken', v),
   },

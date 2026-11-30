@@ -734,5 +734,19 @@
   "Stop transcription": "Stoppa transkribering",
   "Audio is unavailable.": "Ljudet är inte tillgängligt.",
   "Add a calendar by link": "Lägg till en kalender via länk",
-  "Calendars from the Mac's Calendar app appear above automatically.": "Kalendrar från appen Kalender på din Mac visas automatiskt ovanför."
+  "Calendars from the Mac's Calendar app appear above automatically.": "Kalendrar från appen Kalender på din Mac visas automatiskt ovanför.",
+  "Notes model": "Anteckningsmodell",
+  "Automatic, the best for this computer": "Automatiskt, den bästa för den här datorn",
+  "needs more memory": "kräver mer minne",
+  "Compare summaries": "Jämför sammanfattningar",
+  "Current": "Nuvarande",
+  "Earlier version": "Tidigare version",
+  "Unknown model": "Okänd modell",
+  "Downloads when you pick it, then switches by itself. Notes keep using the current model until it is ready.": "Laddas ned när du väljer den och byts sedan automatiskt. Anteckningar använder den nuvarande modellen tills den är klar.",
+  "Downloading {name}": "Laddar ned {name}",
+  "{size} GB used by models you are not using": "{size} GB används av modeller du inte använder",
+  "Delete unused models": "Ta bort oanvända modeller",
+  "Delete {size} GB": "Ta bort {size} GB",
+  "Freed {size} GB": "{size} GB frigjorda",
+  "{icon} Already downloaded": "{icon} Redan nedladdad"
 }

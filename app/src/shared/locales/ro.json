@@ -751,5 +751,19 @@
   "Stop transcription": "Oprește transcrierea",
   "Audio is unavailable.": "Fișierul audio nu este disponibil.",
   "Add a calendar by link": "Adaugă un calendar prin link",
-  "Calendars from the Mac's Calendar app appear above automatically.": "Calendarele din aplicația Calendar de pe Mac apar automat mai sus."
+  "Calendars from the Mac's Calendar app appear above automatically.": "Calendarele din aplicația Calendar de pe Mac apar automat mai sus.",
+  "Notes model": "Model pentru notițe",
+  "Automatic, the best for this computer": "Automat, cel mai bun pentru acest computer",
+  "needs more memory": "necesită mai multă memorie",
+  "Compare summaries": "Compară rezumatele",
+  "Current": "Curent",
+  "Earlier version": "Versiune anterioară",
+  "Unknown model": "Model necunoscut",
+  "Downloads when you pick it, then switches by itself. Notes keep using the current model until it is ready.": "Se descarcă imediat ce îl alegi, apoi trece singur la el. Notițele folosesc modelul actual până când este gata.",
+  "Downloading {name}": "Se descarcă {name}",
+  "{size} GB used by models you are not using": "{size} GB ocupați de modele pe care nu le folosești",
+  "Delete unused models": "Șterge modelele nefolosite",
+  "Delete {size} GB": "Șterge {size} GB",
+  "Freed {size} GB": "{size} GB eliberați",
+  "{icon} Already downloaded": "{icon} Deja descărcat"
 }

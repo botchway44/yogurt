@@ -692,5 +692,19 @@
   "Stop transcription": "Dừng chép lời",
   "Audio is unavailable.": "Âm thanh không khả dụng.",
   "Add a calendar by link": "Thêm lịch bằng liên kết",
-  "Calendars from the Mac's Calendar app appear above automatically.": "Lịch từ ứng dụng Lịch trên Mac tự động xuất hiện ở trên."
+  "Calendars from the Mac's Calendar app appear above automatically.": "Lịch từ ứng dụng Lịch trên Mac tự động xuất hiện ở trên.",
+  "Notes model": "Mô hình ghi chú",
+  "Automatic, the best for this computer": "Tự động, tốt nhất cho máy tính này",
+  "needs more memory": "cần thêm bộ nhớ",
+  "Compare summaries": "So sánh bản tóm tắt",
+  "Current": "Hiện tại",
+  "Earlier version": "Phiên bản trước",
+  "Unknown model": "Mô hình không xác định",
+  "Downloads when you pick it, then switches by itself. Notes keep using the current model until it is ready.": "Tải xuống ngay khi bạn chọn, rồi tự chuyển sang. Ghi chú vẫn dùng mô hình hiện tại cho đến khi sẵn sàng.",
+  "Downloading {name}": "Đang tải {name}",
+  "{size} GB used by models you are not using": "{size} GB đang bị các mô hình bạn không dùng chiếm",
+  "Delete unused models": "Xóa các mô hình không dùng",
+  "Delete {size} GB": "Xóa {size} GB",
+  "Freed {size} GB": "Đã giải phóng {size} GB",
+  "{icon} Already downloaded": "{icon} Đã tải xuống"
 }

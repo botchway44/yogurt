@@ -734,5 +734,19 @@
   "Stop transcription": "Stopp transkripsjon",
   "Audio is unavailable.": "Lyden er ikke tilgjengelig.",
   "Add a calendar by link": "Legg til en kalender via lenke",
-  "Calendars from the Mac's Calendar app appear above automatically.": "Kalendere fra Kalender-appen på Macen vises automatisk ovenfor."
+  "Calendars from the Mac's Calendar app appear above automatically.": "Kalendere fra Kalender-appen på Macen vises automatisk ovenfor.",
+  "Notes model": "Notatmodell",
+  "Automatic, the best for this computer": "Automatisk, den beste for denne datamaskinen",
+  "needs more memory": "trenger mer minne",
+  "Compare summaries": "Sammenlign oppsummeringer",
+  "Current": "Gjeldende",
+  "Earlier version": "Tidligere versjon",
+  "Unknown model": "Ukjent modell",
+  "Downloads when you pick it, then switches by itself. Notes keep using the current model until it is ready.": "Lastes ned når du velger den, og bytter så av seg selv. Notater bruker den gjeldende modellen til den er klar.",
+  "Downloading {name}": "Laster ned {name}",
+  "{size} GB used by models you are not using": "{size} GB brukes av modeller du ikke bruker",
+  "Delete unused models": "Slett ubrukte modeller",
+  "Delete {size} GB": "Slett {size} GB",
+  "Freed {size} GB": "{size} GB frigjort",
+  "{icon} Already downloaded": "{icon} Allerede lastet ned"
 }

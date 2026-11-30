@@ -692,5 +692,19 @@
   "Stop transcription": "文字起こしを停止",
   "Audio is unavailable.": "音声を利用できません。",
   "Add a calendar by link": "リンクでカレンダーを追加",
-  "Calendars from the Mac's Calendar app appear above automatically.": "Macのカレンダーアプリのカレンダーは上に自動で表示されます。"
+  "Calendars from the Mac's Calendar app appear above automatically.": "Macのカレンダーアプリのカレンダーは上に自動で表示されます。",
+  "Notes model": "ノートのモデル",
+  "Automatic, the best for this computer": "自動(このコンピュータに最適)",
+  "needs more memory": "メモリが足りません",
+  "Compare summaries": "要約を比較",
+  "Current": "現在",
+  "Earlier version": "以前のバージョン",
+  "Unknown model": "不明なモデル",
+  "Downloads when you pick it, then switches by itself. Notes keep using the current model until it is ready.": "選ぶとすぐにダウンロードされ、準備ができたら自動で切り替わります。それまでノートは今のモデルを使い続けます。",
+  "Downloading {name}": "{name} をダウンロード中",
+  "{size} GB used by models you are not using": "使っていないモデルが {size} GB を占めています",
+  "Delete unused models": "未使用のモデルを削除",
+  "Delete {size} GB": "{size} GB を削除",
+  "Freed {size} GB": "{size} GB を解放しました",
+  "{icon} Already downloaded": "{icon} ダウンロード済み"
 }

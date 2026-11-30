@@ -32,6 +32,7 @@ import { language as uiLanguage, onLanguage, setLanguage, t } from '../shared/i1
 import bundledCatalog from '../../../catalog/catalog.json'
 import licenses from '../../../catalog/licenses.json'
 import { loadCatalog } from './catalog'
+import { sharedLlmRoot } from './modelFolders'
 import { readSysInfo, toHardware, type GpuProbe } from './hardware'
 import { realDeps } from './downloader'
 import { wavOf } from './fakeCapture'
@@ -176,10 +177,13 @@ function createSetup(): SetupController {
   const modelsDir = join(userDataDir(), 'models')
   return new SetupController({
     modelsDir,
+    // notes models are shared with the other apps on this computer; fake mode keeps them in its own folder
+    ...(isFake() ? {} : { llmRoot: sharedLlmRoot() }),
     upgradePreference: {
       load: () => loadSettings(join(userDataDir(), 'settings.json')).notesUpgradeSkipped === true,
       save: (skipped) => { updateSettings(join(userDataDir(), 'settings.json'), { notesUpgradeSkipped: skipped }) },
     },
+    notesModelPreference: { load: () => loadSettings(join(userDataDir(), 'settings.json')).notesModelId },
     // Windows and Linux: the notes engine checks the graphics first (a Mac shares its memory with them, no check)
     getHardware: isFake() ? () => fakeHardware(platform) : async () => toHardware(await readSysInfo(userDataDir()), process.platform === 'darwin' ? undefined : await probeGpu()),
     // the one in this build: new models come with app updates
@@ -503,6 +507,11 @@ app.whenReady().then(() => {
   if (calendarLinks) setCalendarLinkSource(calendarLinks, { alongside: !caps.calendarLink })
   hookPreferences({
     file: join(userDataDir(), 'settings.json'), permissions, kinds: supportedKinds(caps), os: platform,
+    // setup is made further down; this only runs when Settings asks, long after
+    notesModels: () => setup.notesModelOptions(),
+    notesModelChosen: (id) => { void setup.switchNotesModel(id) },
+    unusedNotesModels: () => setup.unusedNotesModels(),
+    deleteUnusedNotesModels: () => setup.deleteUnusedNotesModels(),
     ...(calendarLinks && caps.calendarLink ? { calendarLinked: () => calendarLinks.status() === 'granted' } : {}),
     // fake mode asks the first-run questions only when a test sets the permissions
     ask: !isFake() || !!process.env.YOGURT_FAKE_PERMISSIONS,
@@ -648,6 +657,8 @@ app.whenReady().then(() => {
     ...(automatic ? { keep: endedAt => keepsRecording(loadSettings(settingsFile), endedAt) } : {}),
   })
   const notes = hookNotes({
+    // which notes model is loaded, by its file name, so a summary can say what wrote it
+    modelLabel: () => basename(setup.notesPath() ?? '').replace(/\.gguf$/i, ''),
     summarized: id => { folderSuggestions.schedule(id); void removeRecording(id, true) },
     // Windows and Linux: a note waiting while the model loads says so (a Mac shows what it always did)
     showLoading: platform !== 'darwin',
@@ -825,6 +836,8 @@ app.whenReady().then(() => {
     const instruction = rewriteNote(note)
     if (known(id) && instruction !== undefined && !transcriptionBusy(store.meeting(id)?.transcriptionState)) void notes.writeAgain(id, instruction, true)
   })
+  // the current summary beside the ones it replaced, for the side-by-side view
+  ipcMain.handle('notes:compare', (_e, id: unknown) => known(id) ? notes.compare(id) : { current: { text: '', model: '' }, earlier: [] })
   app.on('will-quit', () => engine.dispose())
   // an earlier quit or crash may have left parts unjoined: try again now
   const rejoined = rejoinInterrupted(join(userDataDir(), 'meetings'), async dir => {

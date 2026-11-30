@@ -734,5 +734,19 @@
   "Stop transcription": "Itigil ang transkripsiyon",
   "Audio is unavailable.": "Hindi available ang audio.",
   "Add a calendar by link": "Magdagdag ng kalendaryo gamit ang link",
-  "Calendars from the Mac's Calendar app appear above automatically.": "Awtomatikong lalabas sa itaas ang mga kalendaryo mula sa Calendar app ng Mac."
+  "Calendars from the Mac's Calendar app appear above automatically.": "Awtomatikong lalabas sa itaas ang mga kalendaryo mula sa Calendar app ng Mac.",
+  "Notes model": "Modelo ng mga tala",
+  "Automatic, the best for this computer": "Awtomatiko, ang pinakamahusay para sa computer na ito",
+  "needs more memory": "kailangan ng mas maraming memorya",
+  "Compare summaries": "Ihambing ang mga buod",
+  "Current": "Kasalukuyan",
+  "Earlier version": "Naunang bersyon",
+  "Unknown model": "Hindi kilalang modelo",
+  "Downloads when you pick it, then switches by itself. Notes keep using the current model until it is ready.": "Ida-download kapag pinili mo, at kusa itong magpapalit. Gagamitin pa rin ng mga tala ang kasalukuyang modelo hanggang handa na ito.",
+  "Downloading {name}": "Dina-download ang {name}",
+  "{size} GB used by models you are not using": "{size} GB ang ginagamit ng mga modelong hindi mo ginagamit",
+  "Delete unused models": "Tanggalin ang mga hindi nagagamit na modelo",
+  "Delete {size} GB": "Tanggalin ang {size} GB",
+  "Freed {size} GB": "Nakalaya ang {size} GB",
+  "{icon} Already downloaded": "{icon} Na-download na"
 }

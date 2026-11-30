@@ -1,8 +1,8 @@
 import { LoadingContent } from '../components/LoadingContent'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Check, ChevronDown, Copy, Download, ExternalLink, Globe, Lock, Upload, FileText } from 'lucide-react'
-import type { Access, AppVisibility, McpStatus, PermissionKind, PermissionStatus, SetupState, Theme, UpdateStatus } from '../../../shared/types'
-import { notesDownloadText, notesUpgradeSize } from '../notesSetup'
+import { Check, ChevronDown, Copy, Cpu, Download, ExternalLink, Globe, Lock, Upload, FileText } from 'lucide-react'
+import type { Access, AppVisibility, McpStatus, NotesModelOption, PermissionKind, PermissionStatus, SetupState, Theme, UnusedModels, UpdateStatus } from '../../../shared/types'
+import { notesDownloadText, notesPercent, notesUpgradeSize } from '../notesSetup'
 import { permissionCopy } from '../permissionCopy'
 import { LOCALES, t } from '../../../shared/i18n'
 import { onMac, osWords } from '../keys'
@@ -158,6 +158,7 @@ export function Settings({ revision = 0, focus }: { revision?: number; focus?: s
           <div data-testid="settings-language" className="settings-group">
             <AppLanguage />
             <SummaryLanguage />
+            <NotesModelPicker />
             <SpokenSetting />
             <Jargon />
           </div>
@@ -268,6 +269,88 @@ function SummaryLanguage() {
         <select id="settings-summary-language" data-testid="settings-summary-language" aria-describedby="settings-summary-language-description" value={language ?? ''} disabled={language === undefined} onChange={(e) => pick(e.target.value)} className="settings-select">
           <option value="">{t('Same as the meeting')}</option>
           {LOCALES.map((l) => <option key={l.id} value={l.id} lang={l.id}>{l.name}</option>)}
+        </select>
+        <ChevronDown size={14} aria-hidden="true" />
+      </span>
+    </div></LoadingContent>
+  )
+}
+
+/** a down arrow to a bar: marks a notes model that is already on this computer (a native dropdown can only show text, and the system font has this one) */
+const DOWNLOADED_ICON = '\u2913'
+
+/**
+ * Which notes model writes the summaries: Yogurt's pick for this computer, or one the person chose. A pick downloads right
+ * away, with its progress here, and the notes switch to it by themselves when it is in (no restart).
+ */
+function NotesModelPicker() {
+  const [id, setId] = useState<string>()
+  const [models, setModels] = useState<NotesModelOption[]>([])
+  const [setup, setSetup] = useState<SetupState>()
+  // models downloaded earlier that nothing uses now: offered for deleting, with a confirm
+  const [unused, setUnused] = useState<UnusedModels>({ count: 0, bytes: 0 })
+  const [confirming, setConfirming] = useState(false)
+  const [freed, setFreed] = useState<number>()
+  const refreshUnused = () => void window.yogurt.settings.unusedNotesModels().then(setUnused)
+  useEffect(() => {
+    void window.yogurt.settings.get().then((s) => setId(s.notesModelId))
+    void window.yogurt.settings.notesModels().then(setModels)
+    let current = false, active = true
+    const off = window.yogurt.setup.onState((state) => { current = true; setSetup(state) })
+    void window.yogurt.setup.state().then((state) => { if (active && !current) setSetup(state) })
+    return () => { active = false; off() }
+  }, [])
+  const pick = (value: string) => {
+    setId(value)
+    void window.yogurt.settings.setNotesModel(value)
+  }
+  const sw = setup?.notesSwitch
+  // a download starts or ends: what is unused changes (nothing is offered while one is going)
+  useEffect(() => { setConfirming(false); refreshUnused() }, [!!sw])
+  const removeUnused = async () => {
+    setConfirming(false)
+    setFreed(await window.yogurt.settings.deleteUnusedNotesModels())
+    refreshUnused()
+  }
+  const minutes = sw && !sw.error && sw.etaSec !== undefined && Number.isFinite(sw.etaSec) && sw.etaSec > 0 ? Math.max(1, Math.round(sw.etaSec / 60)) : undefined
+  const percent = sw && sw.totalBytes > 0 ? Math.floor(Math.max(0, Math.min(1, sw.fraction)) * 100) : undefined
+  return (
+    <LoadingContent pending={id === undefined}><div className="settings-row" data-testid="settings-notes-model-picker">
+      <span className="settings-permission-icon"><Cpu size={17} strokeWidth={1.75} aria-hidden="true" /></span>
+      <div className="settings-row-copy">
+        <label htmlFor="settings-notes-model" className="settings-label">{t('Notes model')}</label>
+        <p id="settings-notes-model-description" className="settings-description">{t('Downloads when you pick it, then switches by itself. Notes keep using the current model until it is ready.')}</p>
+        {models.some((m) => m.downloaded) && <p data-testid="notes-model-legend" className="settings-description">{t('{icon} Already downloaded', { icon: DOWNLOADED_ICON })}</p>}
+        {sw && (sw.error
+          ? <div data-testid="notes-switch" data-failed="true">
+              <p role="status" className="settings-description">{sw.error}</p>
+              <button type="button" data-testid="notes-switch-retry" className="workspace-button" onClick={() => pick(id ?? '')}>{t('Try again')}</button>
+            </div>
+          : <div data-testid="notes-switch" data-model={sw.id}>
+              <div className="notes-download-readout">
+                <strong>{t('Downloading {name}', { name: sw.name })}</strong>
+                <span>{minutes ? t('about {minutes} min left', { minutes }) : percent !== undefined ? notesPercent(sw.fraction) : ''}</span>
+              </div>
+              <div className="notes-download-progress" role="progressbar" aria-label={t('Downloading {name}', { name: sw.name })} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
+                <span style={{ width: `${percent ?? 0}%` }} />
+              </div>
+              <p className="settings-description">{t('{done} of {total} GB', { done: notesUpgradeSize(sw.totalBytes * sw.fraction), total: notesUpgradeSize(sw.totalBytes) })}</p>
+            </div>)}
+        {!sw && unused.bytes > 0 && <div data-testid="unused-models">
+          <p className="settings-description">{t('{size} GB used by models you are not using', { size: notesUpgradeSize(unused.bytes) })}</p>
+          {confirming
+            ? <div className="mt-2 flex gap-2">
+                <button type="button" data-testid="unused-delete-yes" className="workspace-button" onClick={() => void removeUnused()}>{t('Delete {size} GB', { size: notesUpgradeSize(unused.bytes) })}</button>
+                <button type="button" data-testid="unused-delete-cancel" className="workspace-button" onClick={() => setConfirming(false)}>{t('Cancel')}</button>
+              </div>
+            : <button type="button" data-testid="unused-delete" className="workspace-button" onClick={() => { setFreed(undefined); setConfirming(true) }}>{t('Delete unused models')}</button>}
+        </div>}
+        {!sw && unused.bytes === 0 && freed !== undefined && freed > 0 && <p role="status" data-testid="unused-freed" className="settings-description">{t('Freed {size} GB', { size: notesUpgradeSize(freed) })}</p>}
+      </div>
+      <span className="settings-select-wrap">
+        <select id="settings-notes-model" data-testid="settings-notes-model" aria-describedby="settings-notes-model-description" value={id ?? ''} disabled={id === undefined} onChange={(e) => pick(e.target.value)} className="settings-select">
+          <option value="">{t('Automatic, the best for this computer')}</option>
+          {models.map((m) => <option key={m.id} value={m.id} disabled={!m.fits}>{`${m.name} · ${m.sizeGB.toFixed(1)} GB${m.fits ? '' : ` · ${t('needs more memory')}`}${m.downloaded ? ` · ${DOWNLOADED_ICON}` : ''}`}</option>)}
         </select>
         <ChevronDown size={14} aria-hidden="true" />
       </span>

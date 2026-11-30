@@ -1,11 +1,12 @@
-import { asrCandidates, pick, pickAsr, pickBySpeed, speedKey, type Catalog, type CatalogAsr, type Choice, type Hardware } from '@yogurt/picker'
-import { rmSync } from 'node:fs'
-import { join } from 'node:path'
+import { asrCandidates, pick, pickModel, pickAsr, pickBySpeed, speedKey, type Catalog, type CatalogAsr, type Choice, type Hardware } from '@yogurt/picker'
+import { lstatSync, readdirSync, rmSync } from 'node:fs'
+import { basename, join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { ChecksumError, DiskSpaceError, ensureFile, fileNameFor, isVerified, partialDownloadGB, type DownloadDeps } from './downloader'
-import type { SetupState } from '../shared/types'
+import type { NotesModelOption, SetupState } from '../shared/types'
 import { t } from '../shared/i18n'
 import { tooSlow, tooWeak } from './localCheck'
+import { resolveLlmDir } from './modelFolders'
 
 /** What the speed check found on one computer (speedKey): the model kept (null: none keeps up) and each one's time over the clip's length */
 export type SpeedResult = { key: string; model: string | null; rtf: Record<string, number | null>; at: number; /** whisper had to leave the graphics card while it was timed */ gpuOff?: boolean }
@@ -22,6 +23,8 @@ export type SetupDeps = {
   getCatalog(): Promise<Catalog>
   /** speech and notes models live in folders inside this one */
   modelsDir: string
+  /** where notes models are kept for every app to share (modelFolders.ts); without it they live in modelsDir/llm */
+  llmRoot?: string
   download: DownloadDeps
   /** fake mode only: treat every file as having this hash */
   sha256Override?: string
@@ -30,6 +33,8 @@ export type SetupDeps = {
   /** the first notes model downloads after ready: the waits between tries when it fails (the last one repeats) */
   notesRetryMs?: number[]
   upgradePreference?: { load(): boolean; save(skipped: boolean): void }
+  /** the notes model the person picked in Settings (a catalog id); undefined: Yogurt picks for this computer */
+  notesModelPreference?: { load(): string | undefined }
   /** Windows and Linux: the speed check picks the speech model (a Mac never has it: turbo, as always) */
   speed?: SpeedDeps
 }
@@ -56,7 +61,6 @@ export function friendly(err: unknown): string {
 /** One file to fetch: where it goes inside the models folder, and how big it is (for the progress bar) */
 type Item = { url: string; sha256: string; bytes: number; dir: string; fileName: string }
 
-const llmItem = (dir: string, c: Choice): Item => ({ url: c.build.url, sha256: c.build.sha256, bytes: c.build.sizeGB * 1e9, dir, fileName: fileNameFor(c.build.url) })
 
 export class SetupController {
   private _state: SetupState = { phase: 'checking', fraction: 0 }
@@ -69,6 +73,8 @@ export class SetupController {
   private upgradeDownload: Promise<void> | undefined
   private upgradeChange: Promise<void> | undefined
   private backgroundFailed = false
+  private switchAbort: AbortController | undefined
+  private switching: Promise<void> | undefined
   private retryNotes: (() => void) | undefined
   private paths: Installed | undefined
   private notesListeners = new Set<() => void>()
@@ -93,10 +99,132 @@ export class SetupController {
     for (const l of this.listeners) l(s)
   }
 
+  /** One notes model's download: in the shared folder, or where an earlier Yogurt left it (modelFolders.ts). */
+  private llmItem(c: Choice): Item {
+    const dir = resolveLlmDir({ root: this.deps.llmRoot, legacy: join(this.deps.modelsDir, 'llm'), url: c.build.url, sha256: this.deps.sha256Override ?? c.build.sha256 })
+    return { url: c.build.url, sha256: c.build.sha256, bytes: c.build.sizeGB * 1e9, dir, fileName: fileNameFor(c.build.url) }
+  }
+
   /** Where the models are, once setup is ready. The notes models show up when their downloads finish. */
   installed(): Installed | undefined { return this.paths }
 
   notesPath() { return this.paths?.recommendedLlm ?? this.paths?.llm }
+
+  /** Settings' picker: every notes model in this build, and whether this computer has the memory for it (same check as startup). */
+  async notesModelOptions(): Promise<NotesModelOption[]> {
+    const [hw, catalog] = await Promise.all([this.deps.getHardware(), this.deps.getCatalog()])
+    return catalog.models.map((m) => {
+      const fit = pickModel(hw, catalog.models, m.id)
+      const smallest = Math.min(...m.builds.map((b) => b.sizeGB))
+      // the build this computer would use is on disk and verified (any build of a model that does not fit: it cannot be used anyway)
+      const downloaded = (fit ? [fit.build] : m.builds).some((b) => isVerified(resolveLlmDir({ root: this.deps.llmRoot, legacy: join(this.deps.modelsDir, 'llm'), url: b.url, sha256: this.deps.sha256Override ?? b.sha256 }), fileNameFor(b.url), this.deps.sha256Override ?? b.sha256))
+      return { id: m.id, name: m.name, sizeGB: fit ? fit.build.sizeGB : smallest, fits: fit !== null, downloaded }
+    })
+  }
+
+  /**
+   * A notes model was picked in Settings: download it now (progress in the state) and switch to it the moment it is in, with no
+   * restart: the notes engine loads whatever notesPath() names on its next job. '' is Automatic, the model Yogurt would pick for
+   * this computer. The current model keeps writing notes meanwhile, and picking again replaces a download still going.
+   * The model it replaces stays on disk. Before setup has finished there is nothing to switch: the pick applies when it runs.
+   */
+  switchNotesModel(id: string): Promise<void> {
+    this.switchAbort?.abort()
+    const abort = new AbortController()
+    this.switchAbort = abort
+    // one at a time: an abandoned download has stopped writing its file before the next one starts
+    const run = (this.switching ?? Promise.resolve()).then(() => this.doSwitch(id, abort), () => this.doSwitch(id, abort))
+    this.switching = run
+    return run
+  }
+
+  private async doSwitch(id: string, abort: AbortController) {
+    if (abort.signal.aborted || !this.paths) return
+    // what the progress and any error say the download is of (the model's name once it is known)
+    let base: { id: string; name: string; totalBytes: number } = { id, name: id, totalBytes: 0 }
+    try {
+      const [hw, catalog] = await Promise.all([this.deps.getHardware(), this.deps.getCatalog()])
+      const choice = id ? pickModel(hw, catalog.models, id) : pick(hw, catalog.models).recommended
+      if (!choice || abort.signal.aborted) return
+      const item = this.llmItem(choice)
+      const target = join(item.dir, item.fileName)
+      base = { id: choice.model.id, name: choice.model.name, totalBytes: item.bytes }
+      if (this.notesPath() === target) { this.set({ ...this._state, notesSwitch: undefined }); return }
+      // the bigger-model flow (a download or a removal under way) is the old way of changing models: this pick replaces it
+      await this.upgradeChange
+      this.upgradeAbort?.abort()
+      await this.upgradeDownload
+      abort.signal.throwIfAborted()
+      const already = isVerified(item.dir, item.fileName, this.sha(item))
+      let shown = -1
+      if (!already) {
+        await this.checkDisk([item])
+        console.info('NOTES', `downloading the picked notes model ${item.fileName} (${(item.bytes / 1e9).toFixed(1)} GB)`)
+        this.set({ ...this._state, notesSwitch: { ...base, fraction: 0 } })
+      }
+      const path = await this.fetch(item, already ? undefined : (p) => {
+        if (abort.signal.aborted) return
+        const pct = Math.floor(p.fraction * 100)
+        if (pct === shown) return
+        shown = pct
+        this.set({ ...this._state, notesSwitch: { ...base, fraction: p.fraction, ...(p.etaSec > 0 && Number.isFinite(p.etaSec) ? { etaSec: p.etaSec } : {}) } })
+      }, abort.signal)
+      abort.signal.throwIfAborted()
+      // from here the notes use it; the bigger-model flow is over for this session
+      this.firstItem = item
+      this.backgroundItem = undefined
+      this.paths = { ...this.paths!, llm: path, recommendedLlm: undefined }
+      this.set({ ...this._state, notesSwitch: undefined, notesUpgradeBytes: undefined, notesUpgradePending: undefined, notesUpgradeDownloading: undefined, notesUpgradeFraction: undefined, notesUpgradeTotalBytes: undefined, notesUpgradeEtaSec: undefined, notesUpgradeInstalled: undefined, notesUpgradeSkipped: undefined, notesUpgradeError: undefined })
+      console.info('NOTES', `switched to the notes model ${item.fileName}`)
+    } catch (err) {
+      if (abort.signal.aborted) return
+      console.warn('the picked notes model did not download', err)
+      this.set({ ...this._state, notesSwitch: { ...base, fraction: this._state.notesSwitch?.fraction ?? 0, error: friendly(err) } })
+    } finally {
+      if (this.switchAbort === abort) this.switchAbort = undefined
+    }
+  }
+
+  /**
+   * Notes models on this computer that nothing is using: .gguf files in the notes-model folder (with their .ok and .part
+   * markers) other than the one in use and the ones setup is managing. Nothing is offered until setup has run, nor while any
+   * download or change is under way (its files are not unused). Speech and search models are never listed. Only Yogurt's own
+   * folder is looked at: the shared one (modelFolders.ts) holds models other apps may be using, so nothing there is offered or
+   * deleted, and a link left in Yogurt's folder to a shared model is never a plain file, so it is skipped too.
+   */
+  unusedNotesModels(): { files: string[]; bytes: number } {
+    const s = this._state
+    const busy = !this.paths || s.notesSwitch || s.notesDownloading || s.notesUpgradeDownloading || s.notesUpgradePending || s.notesRestoreFraction !== undefined
+      || this.upgradeAbort || this.upgradeChange || this.switchAbort
+    if (busy) return { files: [], bytes: 0 }
+    const dir = join(this.deps.modelsDir, 'llm')
+    const name = (path: string | undefined) => path ? basename(path) : undefined
+    const keep = new Set([name(this.notesPath()), name(this.paths?.llm), name(this.paths?.recommendedLlm), this.firstItem?.fileName, this.backgroundItem?.fileName])
+    let entries: string[]
+    try { entries = readdirSync(dir) } catch { return { files: [], bytes: 0 } }
+    const files: string[] = []
+    let bytes = 0
+    // a model's name, whether it is the finished file, its .ok marker, or what is left of a download that was cancelled
+    const models = new Set(entries.map((f) => f.replace(/\.(ok|part)$/, '')).filter((f) => f.endsWith('.gguf') && !keep.has(f)))
+    for (const model of models) {
+      for (const f of [model, model + '.ok', model + '.part']) {
+        // only plain files directly in the folder: never a link or a folder
+        try {
+          const st = lstatSync(join(dir, f))
+          if (st.isFile()) { files.push(join(dir, f)); bytes += st.size }
+        } catch { /* not there */ }
+      }
+    }
+    return { files, bytes }
+  }
+
+  /** Delete what unusedNotesModels() lists, worked out again now; gives back the bytes freed. */
+  deleteUnusedNotesModels(): number {
+    const { files, bytes } = this.unusedNotesModels()
+    for (const f of files) rmSync(f, { force: true })
+    if (files.length) console.info('NOTES', `deleted ${files.length} unused notes model files (${(bytes / 1e9).toFixed(1)} GB)`)
+    return bytes
+  }
 
   /** The engine has disposed the old model and successfully loaded this one, inside the serial job queue. */
   notesModelLoaded(path: string) {
@@ -200,7 +328,12 @@ export class SetupController {
     this.set({ phase: 'checking', fraction: 0 })
     try {
       const [hw, catalog] = await Promise.all([this.deps.getHardware(), this.deps.getCatalog()])
-      const llm = pick(hw, catalog.models)
+      const auto = pick(hw, catalog.models)
+      // A model picked in Settings replaces the automatic pick, and skips the starter-then-bigger sequence (no starter).
+      const wanted = this.deps.notesModelPreference?.load()
+      const chosen = wanted ? pickModel(hw, catalog.models, wanted) : null
+      if (wanted && !chosen) console.warn('NOTES', `the picked notes model ${wanted} does not fit this computer or is not in this build: using the automatic pick`)
+      const llm = chosen ? { ...auto, recommended: chosen, starter: null } : auto
       const weak = tooWeak(hw, !!llm.recommended)
       if (!llm.recommended || weak) return this.set({ phase: 'error', fraction: 0, message: weak ?? '' })
 
@@ -208,15 +341,15 @@ export class SetupController {
       const starter = llm.starter && llm.starter.build.sizeGB < llm.recommended.build.sizeGB ? llm.starter : llm.recommended
       const later = starter === llm.recommended ? undefined : llm.recommended
       console.info('NOTES', `notes models for this computer: ${starter.model.id}${later ? `, then ${later.model.id}` : ''} (graphics ${hw.gpu.kind}${hw.gpu.name ? ` ${hw.gpu.name}` : ''}, ${hw.totalRamGB} GB)`)
-      const dirs = { asr: join(this.deps.modelsDir, 'asr'), llm: join(this.deps.modelsDir, 'llm'), embed: join(this.deps.modelsDir, 'embed') }
+      const dirs = { asr: join(this.deps.modelsDir, 'asr'), embed: join(this.deps.modelsDir, 'embed') }
 
       // Speech first: ready (recording works) once it is in. The notes models come after.
       let asr = pickAsr(hw, catalog)
       const asrItem = (m: CatalogAsr): Item => ({ url: m.url, sha256: m.sha256, bytes: m.bytes, dir: dirs.asr, fileName: fileNameFor(m.url) })
       // whisper-server is built into the app (catalog.whisperServer.bundled), so only the speech model is downloaded for it.
-      const starterItem = llmItem(dirs.llm, starter)
+      const starterItem = this.llmItem(starter)
       this.firstItem = starterItem
-      this.backgroundItem = later && llmItem(dirs.llm, later)
+      this.backgroundItem = later && this.llmItem(later)
       const bigger = this.backgroundItem
       const hasUpgrade = !!bigger && isVerified(bigger.dir, bigger.fileName, this.sha(bigger))
       const skipped = this.deps.upgradePreference?.load() ?? false
